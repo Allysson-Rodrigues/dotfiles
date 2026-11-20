@@ -73,10 +73,23 @@ if [[ -f "$HOME/.shell_aliases" ]]; then
 fi
 
 
-# --- Integrations ---
-if command -v zoxide &>/dev/null; then
-  eval "$(zoxide init zsh --cmd cd)"
-fi
+# --- Integrations (with cached init for faster startup) ---
+_zsh_cache_dir="$HOME/.cache/zsh"
+[[ -d "$_zsh_cache_dir" ]] || mkdir -p "$_zsh_cache_dir"
+
+_zsh_cached_init() {
+  local name="$1" bin="$2" cmd="$3"
+  local cache_file="$_zsh_cache_dir/${name}.zsh"
+  if [[ -n "$bin" ]]; then
+    if [[ ! -f "$cache_file" || "$bin" -nt "$cache_file" ]]; then
+      eval "$cmd" > "$cache_file" 2>/dev/null
+    fi
+    [[ -f "$cache_file" ]] && source "$cache_file"
+  fi
+}
+
+_zoxide_bin="$(command -v zoxide 2>/dev/null)"
+_zsh_cached_init zoxide "$_zoxide_bin" 'zoxide init zsh --cmd cd'
 
 # Google Cloud SDK
 if [[ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ]]; then
@@ -87,20 +100,28 @@ if command -v fnm &>/dev/null; then
   eval "$(fnm env --use-on-cd --shell zsh)"
 fi
 
-# FZF: cached init (regenerates only when fzf binary changes)
-_fzf_cache="$HOME/.cache/fzf-init.zsh"
-_fzf_bin="$(command -v fzf 2>/dev/null)"
-if [[ -n "$_fzf_bin" && ( ! -f "$_fzf_cache" || "$_fzf_bin" -nt "$_fzf_cache" ) ]]; then
-  fzf --zsh > "$_fzf_cache" 2>/dev/null
-fi
-[[ -f "$_fzf_cache" ]] && source "$_fzf_cache"
+if [[ "$TERM" != "dumb" ]]; then
+  # FZF: cached init (regenerates only when fzf binary changes)
+  _fzf_bin="$(command -v fzf 2>/dev/null)"
+  _zsh_cached_init fzf "$_fzf_bin" 'fzf --zsh'
 
-# --- Prompt ---
-if command -v starship &>/dev/null; then
-  eval "$(starship init zsh)"
+  # --- Prompt ---
+  _starship_bin="$(command -v starship 2>/dev/null)"
+  _zsh_cached_init starship "$_starship_bin" 'starship init zsh'
 fi
 
-# --- Plugins ---
+# --- PATH & Atuin ---
+[[ -f "$HOME/.atuin/bin/env" ]] && . "$HOME/.atuin/bin/env"
+
+# --- PATH deduplication ---
+typeset -U PATH
+
+if [[ "$TERM" != "dumb" ]]; then
+  _atuin_bin="$(command -v atuin 2>/dev/null)"
+  _zsh_cached_init atuin "$_atuin_bin" 'atuin init zsh'
+fi
+
+# --- Plugins (zsh-syntax-highlighting MUST be sourced last) ---
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#5c6370,bold"
 
 if [[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
@@ -111,10 +132,3 @@ if [[ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
 fi
 
 setopt INTERACTIVE_COMMENTS
-
-# --- PATH deduplication (última palavra) ---
-typeset -U PATH
-
-. "$HOME/.atuin/bin/env"
-
-eval "$(atuin init zsh)"

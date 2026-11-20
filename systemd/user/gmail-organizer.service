@@ -9,6 +9,3 @@ TimeoutStartSec=300
 ExecStart=/home/allyssonrodrigues/gmail-organizer/run_maintenance.sh
 StandardOutput=journal
 StandardError=journal
-
-[Install]
-WantedBy=default.target

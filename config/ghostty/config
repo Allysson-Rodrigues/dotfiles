@@ -16,8 +16,8 @@ window-padding-y = 12
 window-padding-balance = true
 gtk-titlebar = true
 gtk-tabs-location = top
-background-opacity = 0.90
-background-blur = true
+background-opacity = 0.94
+background-blur = false
 unfocused-split-opacity = 0.85
 window-inherit-working-directory = true
 window-save-state = "always"
@@ -32,6 +32,7 @@ mouse-hide-while-typing = true
 # --- Performance & System (Fedora / GNOME / Wayland) ---
 gtk-single-instance = true
 linux-cgroup = single-instance
+async-backend = epoll
 link-url = true
 
 # --- Behavior & Shell Integration ---
