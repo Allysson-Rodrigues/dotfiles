@@ -7,6 +7,10 @@ Type=simple
 ExecStart=%h/.local/bin/ai-memory --data-dir %h/.local/share/ai-memory --config %h/.config/ai-memory/config.toml serve --transport http --enable-web
 Restart=always
 RestartSec=5s
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+Environment="PATH=%h/.local/bin:%h/.local/share/fnm/aliases/default/bin:%h/.local/share/pnpm:/usr/local/bin:/usr/bin"
 Environment="RUST_LOG=info"
 Environment="AI_MEMORY_LLM_PROVIDER=codex"
 Environment="AI_MEMORY_LLM_MODEL=gpt-6-luna"
