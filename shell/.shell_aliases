@@ -66,7 +66,10 @@ export WS_ROOT="${WS_ROOT:-/mnt/dados/Workspace/workspace}"
 agy() {
   command agy "$@"
   local rc=$?
-  rm -f "$HOME"/.local/bin/agy.*.old 2>/dev/null || true
+  # Only prune legacy .old binaries when no other agy instance is running (prevents breaking live sandboxes).
+  if ! pgrep -x agy >/dev/null 2>&1; then
+    rm -f "$HOME"/.local/bin/agy.*.old 2>/dev/null || true
+  fi
   if command -v ai-memory >/dev/null 2>&1; then
     (ai-memory finalize-session --agent antigravity-cli --all >/dev/null 2>&1 || true) &
   fi
@@ -74,9 +77,56 @@ agy() {
 }
 
 alias agy-plan="agy --mode plan"
-alias agy-auto="agy --mode accept-edits"
+alias agy-auto="agy --mode auto"
+alias agy-edits="agy --mode accept-edits"
 alias agy-last="agy --continue"
 alias agy-workspace="cd \"$WS_ROOT\" && agy"
+
+# Multi-model FinOps routing profiles (session-only overrides per ADR 0061)
+alias agy-lite="agy --model gemini-helium-medium"
+alias agy-fast="agy --model gemini-helium-high"
+alias agy-orch="agy --model gemini-pro-orchestrator-neon"
+alias agy-orch-carbon="agy --model gemini-pro-orchestrator"
+alias agy-deep="agy --model gemini-4-neon-xhigh"
+alias agy-carbon="agy --model gemini-4-carbon-high"
+alias agy-quota="agy usage --json | jq ."
+
+agy-finops-diff() {
+  local baseline_dir="${XDG_STATE_HOME:-$HOME/.local/state}/agy-finops-baseline"
+  local baseline
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "agy-finops-diff: jq is required" >&2
+    return 1
+  fi
+  if ! command -v agy >/dev/null 2>&1; then
+    echo "agy-finops-diff: agy CLI not found in PATH" >&2
+    return 1
+  fi
+  baseline=$(find "$baseline_dir" -maxdepth 1 -type f -name 'usage-before-*.json' 2>/dev/null | sort | tail -n 1)
+  if [ -z "$baseline" ] || [ ! -f "$baseline" ]; then
+    echo "agy-finops-diff: no baseline file found in $baseline_dir" >&2
+    return 1
+  fi
+  echo "Baseline: $baseline"
+  agy usage --json | jq -r --slurpfile base "$baseline" '
+    def bucket_map:
+      [ (.command.data.groups // [])[]?.buckets[]? | { (.id): (.remaining_fraction * 100) } ]
+      | add // {};
+    ($base[0] | bucket_map) as $b
+    | (bucket_map) as $c
+    | (["BUCKET", "BASE%", "CURR%", "DELTA(pp)"],
+       (["------", "-----", "-----", "---------"]),
+       (($b + $c) | keys[] as $k |
+         [ $k,
+           (if ($b | has($k)) then ((($b[$k] * 10) | round) / 10 | tostring) else "n/a" end),
+           (if ($c | has($k)) then ((($c[$k] * 10) | round) / 10 | tostring) else "n/a" end),
+           (if ($b | has($k)) and ($c | has($k)) then
+             (((($c[$k] - $b[$k]) * 10) | round) / 10 | if . > 0 then "+\(.)" else tostring end)
+            else "n/a" end)
+         ]))
+    | @tsv
+  '
+}
 
 agy-here() {
   local mode="${1:-plan}"
