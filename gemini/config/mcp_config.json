@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "ai-memory": {
+      "url": "http://127.0.0.1:49374/mcp"
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.88",
+        "--headless",
+        "--isolated",
+        "--output-dir",
+        ".playwright-mcp",
+        "--caps=vision,pdf,devtools",
+        "--viewport-size=1440x900",
+        "--console-level=warning"
+      ]
+    }
+  }
+}

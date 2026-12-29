@@ -1,0 +1,52 @@
+{
+  "auto-formatter": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/allyssonrodrigues/.gemini/config/format-hook.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "ai-memory": {
+    "PostToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/allyssonrodrigues/.local/lib/ai-memory/ai-memory --data-dir /home/allyssonrodrigues/.local/share/ai-memory hook --event post-tool-use --agent antigravity-cli --server-url http://127.0.0.1:49374",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "/home/allyssonrodrigues/.local/lib/ai-memory/ai-memory --data-dir /home/allyssonrodrigues/.local/share/ai-memory hook --event pre-invocation --agent antigravity-cli --server-url http://127.0.0.1:49374",
+        "timeout": 3
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "/home/allyssonrodrigues/.local/lib/ai-memory/ai-memory --data-dir /home/allyssonrodrigues/.local/share/ai-memory hook --event stop --agent antigravity-cli --server-url http://127.0.0.1:49374",
+        "timeout": 3
+      }
+    ],
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "/home/allyssonrodrigues/.local/lib/ai-memory/ai-memory --data-dir /home/allyssonrodrigues/.local/share/ai-memory hook --event session-start --agent antigravity-cli --server-url http://127.0.0.1:49374",
+        "timeout": 3
+      }
+    ]
+  }
+}

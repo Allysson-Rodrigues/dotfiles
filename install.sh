@@ -86,6 +86,28 @@ link_file "$DOTFILES_DIR/systemd/user/ai-memory-backup.timer"    "$HOME/.config/
 link_file "$DOTFILES_DIR/systemd/user/gmail-organizer.service"   "$HOME/.config/systemd/user/gmail-organizer.service"
 link_file "$DOTFILES_DIR/systemd/user/gmail-organizer.timer"     "$HOME/.config/systemd/user/gmail-organizer.timer"
 
+if ! $DRY_RUN && command -v systemctl >/dev/null 2>&1; then
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+  ok "systemd --user daemon-reload executed"
+fi
+
+# --- Global Agent Config (~/.gemini/config) ---
+# Note: gemini/antigravity-cli/* are reference templates only and are NOT symlinked
+# into ~/.gemini/antigravity-cli/ because the CLI enforces self-protection on that dir.
+log "Linking global agent config (~/.gemini/config)..."
+link_file "$DOTFILES_DIR/gemini/config/rules/GLOBAL.md"   "$HOME/.gemini/config/rules/GLOBAL.md"
+link_file "$DOTFILES_DIR/gemini/config/format-hook.sh"    "$HOME/.gemini/config/format-hook.sh"
+link_file "$DOTFILES_DIR/gemini/config/hooks.json"        "$HOME/.gemini/config/hooks.json"
+link_file "$DOTFILES_DIR/gemini/config/mcp_config.json"   "$HOME/.gemini/config/mcp_config.json"
+
+ws_root="${WS_ROOT:-/mnt/dados/Workspace/workspace}"
+if [[ -d "$ws_root/.agents/agents" ]]; then
+  for agent_file in "$ws_root/.agents/agents"/*.md; do
+    [[ -f "$agent_file" ]] || continue
+    link_file "$agent_file" "$HOME/.gemini/config/agents/$(basename "$agent_file")"
+  done
+fi
+
 # --- Scripts ---
 log "Linking scripts..."
 link_file "$DOTFILES_DIR/scripts/backup-restic.sh"     "$HOME/.local/bin/backup-restic.sh"
