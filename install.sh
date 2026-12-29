@@ -83,10 +83,13 @@ link_file "$DOTFILES_DIR/systemd/user/restic-backup.timer"       "$HOME/.config/
 link_file "$DOTFILES_DIR/systemd/user/ai-memory.service"         "$HOME/.config/systemd/user/ai-memory.service"
 link_file "$DOTFILES_DIR/systemd/user/ai-memory-backup.service"  "$HOME/.config/systemd/user/ai-memory-backup.service"
 link_file "$DOTFILES_DIR/systemd/user/ai-memory-backup.timer"    "$HOME/.config/systemd/user/ai-memory-backup.timer"
-link_file "$DOTFILES_DIR/systemd/user/gmail-organizer.service"   "$HOME/.config/systemd/user/gmail-organizer.service"
-link_file "$DOTFILES_DIR/systemd/user/gmail-organizer.timer"     "$HOME/.config/systemd/user/gmail-organizer.timer"
+link_file "$DOTFILES_DIR/systemd/user/gmail-organizer.service"       "$HOME/.config/systemd/user/gmail-organizer.service"
+link_file "$DOTFILES_DIR/systemd/user/gmail-organizer.timer"         "$HOME/.config/systemd/user/gmail-organizer.timer"
+link_file "$DOTFILES_DIR/systemd/user/agy-finops-snapshot.service"   "$HOME/.config/systemd/user/agy-finops-snapshot.service"
+link_file "$DOTFILES_DIR/systemd/user/agy-finops-snapshot.timer"     "$HOME/.config/systemd/user/agy-finops-snapshot.timer"
 
-if ! $DRY_RUN && command -v systemctl >/dev/null 2>&1; then
+passwd_home="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f6 || true)"
+if ! $DRY_RUN && command -v systemctl >/dev/null 2>&1 && [[ -n "$passwd_home" && "$HOME" == "$passwd_home" && -z "${DOTFILES_SKIP_SYSTEMCTL:-}" ]]; then
   systemctl --user daemon-reload >/dev/null 2>&1 || true
   ok "systemd --user daemon-reload executed"
 fi
@@ -110,7 +113,8 @@ fi
 
 # --- Scripts ---
 log "Linking scripts..."
-link_file "$DOTFILES_DIR/scripts/backup-restic.sh"     "$HOME/.local/bin/backup-restic.sh"
+link_file "$DOTFILES_DIR/scripts/backup-restic.sh"        "$HOME/.local/bin/backup-restic.sh"
+link_file "$DOTFILES_DIR/scripts/snapshot-agy-finops.sh"  "$HOME/.local/bin/snapshot-agy-finops.sh"
 
 echo ""
 if $CREATED_BACKUP; then

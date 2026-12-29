@@ -63,9 +63,28 @@ alias sys-timers="systemctl --user list-timers --all"
 export WS_ROOT="${WS_ROOT:-/mnt/dados/Workspace/workspace}"
 
 # --- Antigravity CLI Aliases ---
-agy() {
+agy-home() {
   command agy "$@"
-  local rc=$?
+}
+
+agy() {
+  local rc
+  if [[ -t 0 && -t 1 && "$PWD" == "$HOME" && -d "${WS_ROOT:-}" ]]; then
+    case "${1:-}" in
+      usage|models|agents|--version|-v|-V|--help|-h)
+        command agy "$@"
+        rc=$?
+        ;;
+      *)
+        printf '[agy] Auto-anchored in %s (use agy-home for ~)\n' "$WS_ROOT" >&2
+        (cd "$WS_ROOT" && command agy "$@")
+        rc=$?
+        ;;
+    esac
+  else
+    command agy "$@"
+    rc=$?
+  fi
   # Only prune legacy .old binaries when no other agy instance is running (prevents breaking live sandboxes).
   if ! pgrep -x agy >/dev/null 2>&1; then
     rm -f "$HOME"/.local/bin/agy.*.old 2>/dev/null || true

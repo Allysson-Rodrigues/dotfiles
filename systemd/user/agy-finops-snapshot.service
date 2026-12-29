@@ -1,0 +1,7 @@
+[Unit]
+Description=Snapshot daily Antigravity (agy) quota usage for FinOps tracking
+
+[Service]
+Type=oneshot
+Environment="PATH=%h/.local/bin:/usr/local/bin:/usr/bin"
+ExecStart=%h/.local/bin/snapshot-agy-finops.sh
